@@ -1,8 +1,8 @@
 # 材料科学回答评测 · 结构色
 
-**[跨厂商材料测验 · 对照 32 条真实回答](https://jinmuyanzuozuomubeishi.github.io/ai-data-quality-portfolio/materials-review/cross.html)**　DeepSeek、千问、豆包网页端与 GPT-6.3 Astra CLI 各完成 8 题。分开检查数值与论证。两批共 20 个题号、68 条实测回答，题目不同，分批呈现。
+**[跨厂商材料测验 · 对照 32 条真实回答](https://zhetengai.github.io/ai-data-quality-portfolio/materials-review/cross.html)**　DeepSeek、千问、豆包网页端与 GPT-6.3 Astra CLI 各完成 8 题。分开检查数值与论证。两批共 20 个题号、68 条实测回答，题目不同，分批呈现。
 
-**[三轮匿名盲评与评分一致性](https://jinmuyanzuozuomubeishi.github.io/ai-data-quality-portfolio/materials-review/blind.html)**　4 个作答入口、96 条回答、4 位模型评审。主结果排除同厂商评分，可查看逐条分歧及 Cohen’s κ。复用上一版跨厂商 32 条，新增 64 条。
+**[三轮匿名盲评与评分一致性](https://zhetengai.github.io/ai-data-quality-portfolio/materials-review/blind.html)**　4 个作答入口、96 条回答、4 位模型评审。主结果排除同厂商评分，可查看逐条分歧及 Cohen’s κ。复用上一版跨厂商 32 条，新增 64 条。
 
 ## 追加测验 Q13–20
 
@@ -12,7 +12,7 @@
 
 数值按所求量评分，如 Q15 对相对变化而非原始比值算误差。正确列式但算错可获得论证分，矛盾的解释会扣论证分。评分由 Codex 完成，模型身份可见，未做独立盲审。单轮结果不支持产品排名。运行 python cross_build.py 校验摘要并重建页面，使用 Python 3.11 或更高版本。分数来自逐题评语，脚本只负责校验和汇总。
 
-[在线实测对比](https://jinmuyanzuozuomubeishi.github.io/ai-data-quality-portfolio/materials-review/comparison.html) · [工作台](https://jinmuyanzuozuomubeishi.github.io/ai-data-quality-portfolio/materials-review/)
+[在线实测对比](https://zhetengai.github.io/ai-data-quality-portfolio/materials-review/comparison.html) · [工作台](https://zhetengai.github.io/ai-data-quality-portfolio/materials-review/)
 
 ## 2026-12-17 独立实测
 

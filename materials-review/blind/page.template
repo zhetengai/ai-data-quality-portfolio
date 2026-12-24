@@ -17,7 +17,7 @@
 <label>数值 <select id="num"><option>未选</option><option>0</option><option>1</option></select></label>
 <label>论证 <select id="why"><option>未选</option><option>0</option><option>1</option></select></label>
 <button id="reveal">揭示评分</button><div id="review" aria-live="polite"></div></section>
-<details><summary>实验方法、数据来源与限制</summary><p>第一轮复用原跨厂商回答，第二、三轮重新提交同一组题。每轮独立新会话，匿名码和顺序按评审重新生成。评审只见题目、判据和答案，不见来源、轮次或旧分。文风可能泄露身份。公开数据可查，练习只隐藏页面上的来源。</p><p>网页产品版本与推理配置未知。数值相对误差容限 0.5%，论证要求关键公式及证据边界。三轮样本共用题目，不能当作 96 道独立试题。无人工专家金标准。</p><a href="https://github.com/jinmuyanzuozuomubeishi/ai-data-quality-portfolio/tree/master/materials-review/blind">原始数据与复算代码 ↗</a></details>
+<details><summary>实验方法、数据来源与限制</summary><p>第一轮复用原跨厂商回答，第二、三轮重新提交同一组题。每轮独立新会话，匿名码和顺序按评审重新生成。评审只见题目、判据和答案，不见来源、轮次或旧分。文风可能泄露身份。公开数据可查，练习只隐藏页面上的来源。</p><p>网页产品版本与推理配置未知。数值相对误差容限 0.5%，论证要求关键公式及证据边界。三轮样本共用题目，不能当作 96 道独立试题。无人工专家金标准。</p><a href="https://github.com/zhetengai/ai-data-quality-portfolio/tree/master/materials-review/blind">原始数据与复算代码 ↗</a></details>
 <footer>连政政 · AI 数据质检作品集　/　<a href="index.html">自由复核工作台</a></footer></main>
 <script>
 const [data,pairs,qs,keys]=/*DATA*/, $=id=>document.getElementById(id)

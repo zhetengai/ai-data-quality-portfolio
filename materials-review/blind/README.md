@@ -1,6 +1,6 @@
 # 结构色评测 · 三轮匿名复评
 
-[在线实验](https://jinmuyanzuozuomubeishi.github.io/ai-data-quality-portfolio/materials-review/blind.html) · [题目](../cross.txt) · [评分标准](../rubric.md)
+[在线实验](https://zhetengai.github.io/ai-data-quality-portfolio/materials-review/blind.html) · [题目](../cross.txt) · [评分标准](../rubric.md)
 
 2026-12-17 至 18 日。复用第一轮 32 条回答，另采两轮，每轮各产品新开一个会话一次作答 8 题。共 96 条，不重复计算原版 32 条。每家 24 条文本互不相同。初次第三轮网页采集因中断未完整保存，改用重新采集的完整批次，DeepSeek 另有页面未显示答复时重新发题。每个产品只保留对应批次的完整作答。没有按得分重抽。网页端版本、后台路由、缓存和是否实际检索无法确认。Astra 通过 Codex CLI medium 独立临时会话调用。
 

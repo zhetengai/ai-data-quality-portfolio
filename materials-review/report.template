@@ -14,7 +14,7 @@ nav,main{width:min(1160px,93%);margin:auto}nav,.row{display:flex;align-items:cen
 <details open><summary>如何读这组结果</summary>
 <p>三组回答在事实、数值和证据边界上全部吻合。第 12 题中 Terra 给出正确结果，未列出频率换算关系。该差异只计入推导完整性。</p>
 <p class="muted">基础题只核对结论与条件。追加题另查是否写出关键计算关系或等价代入式。各题等权，推导完整数仅统计后四题。Codex 看到模型名后逐题评审，无独立专家盲评。小样本同系列模型单轮结果不能用于总体排名。</p></details>
-<details><summary>原始题单、论文与复现材料</summary><p>下列中文转述是全部给定证据。推理题假设不属于论文实测。两轮均用 Codex CLI，medium，独立临时会话，无检索。<a href="https://github.com/jinmuyanzuozuomubeishi/ai-data-quality-portfolio/tree/master/materials-review">查看原始回答与代码</a></p><pre id="prompts"></pre></details>
+<details><summary>原始题单、论文与复现材料</summary><p>下列中文转述是全部给定证据。推理题假设不属于论文实测。两轮均用 Codex CLI，medium，独立临时会话，无检索。<a href="https://github.com/zhetengai/ai-data-quality-portfolio/tree/master/materials-review">查看原始回答与代码</a></p><pre id="prompts"></pre></details>
 <footer>连政政 · 材料科学 AI 评测作品集　/　此页为固定实验记录，自由复核工作台另含教学样例。</footer></main>
 <script>
 const [rows,prompts]=/*PAYLOAD*/, $=id=>document.getElementById(id)

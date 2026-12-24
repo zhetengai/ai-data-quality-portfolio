@@ -13,7 +13,7 @@
 <div id="cards"></div>
 <details><summary>查看完整题单、评分标准与文献</summary><pre id="sources"></pre>
 <a href="https://doi.org/10.3390/gels12050356">Gels · 褶皱膜</a>　<a href="https://doi.org/10.3390/polym15122635">Polymers · 光子弹性体</a></details>
-<footer>DeepSeek、千问、豆包使用独立网页会话。GPT-6.3 Astra 使用 Codex CLI medium。均要求不联网，网页端后台检索行为未知。原答按页面可见数组提取，不含界面建议。评分由 Codex 知晓产品身份后完成，存在同系列偏差，未经专家盲审。新增模型假设与统计数据为教学题设。<a href="https://github.com/jinmuyanzuozuomubeishi/ai-data-quality-portfolio/tree/master/materials-review">复现材料 ↗</a></footer></main>
+<footer>DeepSeek、千问、豆包使用独立网页会话。GPT-6.3 Astra 使用 Codex CLI medium。均要求不联网，网页端后台检索行为未知。原答按页面可见数组提取，不含界面建议。评分由 Codex 知晓产品身份后完成，存在同系列偏差，未经专家盲审。新增模型假设与统计数据为教学题设。<a href="https://github.com/zhetengai/ai-data-quality-portfolio/tree/master/materials-review">复现材料 ↗</a></footer></main>
 <script>
 const [rows,promptText,rubric]=/*DATA*/, $=id=>document.getElementById(id)
 const names={deepseek:'DeepSeek',qianwen:'千问',doubao:'豆包',astra:'GPT-6.3 Astra'}
