@@ -1,0 +1,356 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>口播录制台</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#090e14;color:#fff;font:16px system-ui,"Microsoft YaHei"}main{height:100dvh;overflow:auto;padding:14vh 8vw 90vh;scrollbar-width:none}p{white-space:pre-line;margin:0 auto 1em;width:min(100%,16em);line-height:1.55;font-weight:650}p.now{color:#ffdf80}footer{position:fixed;bottom:0;width:100%;background:#14212c;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:12px}button,select{border:0;background:#2b4051;color:white;border-radius:7px;font:inherit;padding:9px}#play{background:#93edd4;color:#102b27;font-weight:bold}input{width:105px}#count{position:fixed;top:0;right:2%;font-size:50px;color:#8ce3c6}aside{position:fixed;left:2vw;top:16vh;color:#8ce3c6;font-size:25px;pointer-events:none}</style>
+<main></main><aside>▶</aside><div id=count></div><dialog id="editor" style="background:#14212c;color:white;border:none;border-radius:16px;width:min(700px,92vw)">
+ <label for="draft">编辑提词　·　回车换行，空一行分段</label>
+ <textarea id="draft" style="width:100%;height:54vh;margin:12px 0;font:20px/1.6 Microsoft YaHei" required></textarea>
+ <button id="applyText" style="background:#93edd4;color:#102b27">保存并应用</button>
+ <button id="cancelEdit">取消</button> <button id="defaultText">载入原稿</button>
+</dialog><footer><button id="editText">编辑提词</button><button id=play>开始</button><button id=reset>回到开头</button><select aria-label="跳转段落" id=jump></select><label>语速 <input type=range id=pace min=160 max=390 step=5 value=285><output id=rate>285</output> 字/分</label><button id=minus>字−</button><button id=plus>字＋</button><button id=full>全屏</button></footer>
+<script>
+const lines=[['开场','第一次录口播，总是忘词？'],['换稿','点下方「编辑提词」，换成自己的稿子。空一行，就能分段。'],['试读','调好字号和语速，点「开始」试读。'],['开录','开启预览和麦克风，确认构图后，点「开始录像并提词」。'],['保存','停止录像后，记得点击下载，保存到本机。']]
+const main=document.querySelector('main'),get=id=>document.getElementById(id),jump=get('jump'),play=get('play'),pace=get('pace')
+let size=Math.min(42,Math.max(22,innerWidth/34)),active=false,last=0,pos=0,delay=0
+main.style.fontSize=size+'px'
+const editor=get('editor'),draft=get('draft')
+const original=lines.map(row=>row[1]).join('\n\n')
+const storageKey='cue-public-v1'
+let parts=[]
+function renderText(text){
+ const paragraphs=text.split(/\n[ \t]*\n+/).filter(p=>p.trim())
+ if(!paragraphs.length)return false
+ jump.replaceChildren()
+ parts=paragraphs.map((body,i)=>{
+  const label=lines[i]?.[1]===body?lines[i][0]:(i+1)+' · '+body.trim().slice(0,9)
+  jump.add(new Option(label,i))
+  const p=document.createElement('p')
+  p.style.overflowWrap='anywhere'
+  p.textContent=body
+  return p
+ })
+ main.replaceChildren(...parts)
+ return true
+}
+let saved=''
+try{saved=localStorage.getItem(storageKey)||''}catch{}
+if(!renderText(saved))renderText(original)
+get('editText').onclick=()=>{
+ stop()
+ draft.value=parts.map(p=>p.textContent).join('\n\n')
+ draft.setCustomValidity('')
+ editor.showModal()
+ draft.focus()
+ draft.setSelectionRange(0,0)
+ draft.scrollTop=0
+}
+draft.oninput=()=>draft.setCustomValidity('')
+get('defaultText').onclick=()=>{draft.value=original;draft.oninput()}
+get('cancelEdit').onclick=()=>editor.close()
+get('applyText').onclick=()=>{
+ if(!renderText(draft.value)){
+  draft.setCustomValidity('请先填写口播稿')
+  draft.reportValidity()
+  return
+ }
+ try{localStorage.setItem(storageKey,draft.value)}catch{alert('已应用到当前页面，浏览器未能保存，请另存稿件。')}
+ editor.close()
+ seek(0)
+}
+function mark(){let i=parts.findLastIndex(p=>p.offsetTop<=main.scrollTop+innerHeight*.17);i=Math.max(0,i);parts.forEach((p,j)=>p.classList.toggle('now',i===j));jump.value=i;return i}
+function stop(){active=false;play.textContent='开始';get('count').textContent=''}
+function seek(i){stop();main.scrollTop=parts[i].offsetTop-innerHeight*.14;mark()}
+function tick(t){
+if(!active)return
+if(t<delay){get('count').textContent=Math.ceil((delay-t)/1000);last=t;requestAnimationFrame(tick);return}
+get('count').textContent=''
+const i=mark(),p=parts[i],distance=(parts[i+1]?.offsetTop??(p.offsetTop+p.offsetHeight))-p.offsetTop
+const length=p.textContent.replace(/\s/g,'').length
+pos+=Math.min(t-last,80)*pace.value*distance/(60000*length);last=t;main.scrollTop=pos
+if(pos>=parts.at(-1).offsetTop+parts.at(-1).offsetHeight-innerHeight*.15){seek(parts.length-1);return}
+requestAnimationFrame(tick)}
+play.onclick=()=>{if(active)return stop();pos=main.scrollTop;last=performance.now();delay=last+3000;active=true;play.textContent='暂停';tick(last)}
+jump.onchange=()=>seek(+jump.value)
+get('reset').onclick=()=>seek(0)
+get('minus').onclick=()=>resize(-4)
+get('plus').onclick=()=>resize(4)
+function resize(n){const i=mark();size=Math.max(20,Math.min(88,size+n));main.style.fontSize=size+'px';seek(i)}
+pace.oninput=()=>get('rate').textContent=pace.value
+get('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onkeydown=e=>{if(!editor.open&&e.code==='Space'){e.preventDefault();play.click()}}
+main.onwheel=main.ontouchstart=stop;main.onscroll=mark;mark()
+</script>
+<style>
+main{padding-inline:25vw}aside{left:21vw}#count{right:25vw;z-index:2}
+section,header{position:fixed;top:4vh;width:21vw;background:#14212c;border-radius:16px;padding:16px;max-height:80vh;overflow:auto}
+section{right:2vw}header{left:1vw;width:19vw}canvas{display:block;width:100%;max-height:min(42vh,calc(80vh - 310px));object-fit:contain;background:#081118;transform:scaleX(-1)}
+button:disabled{opacity:.45}button{cursor:pointer}header button{width:100%;margin:6px 0}#rec{background:#ed695d;color:#111;font-weight:bold}
+small,label,a{display:block;margin:8px 0}small{line-height:1.6;color:#c6d7dd}a{color:#93edd4}meter{width:100%}section label{margin:3px 0}section input{width:60%;vertical-align:middle}
+</style>
+<header><b>口播录制 · 本地保存</b><small id="status" role="status">建议使用电脑 Chrome。先预览，确认取景和麦克风电平。录制时保持本页在前台。</small>
+<button id="preview">开启预览和麦克风</button><meter id="level" max="1" aria-label="麦克风电平"></meter>
+<button id="rec" disabled>开始录像并提词</button><button id="off" disabled>关闭预览</button>
+<small>空格仅控制提词。停止录像后点击下方链接下载，刷新前请保存。</small><div id="files"></div></header>
+<section><canvas width="360" height="640"></canvas><video muted playsinline hidden></video>
+<small id="tracking">本地人脸跟踪 · 预览时启动</small>
+<label>裁顶 <input id="crop" type="range" min="0" max="30" value="0"><output>0</output>%</label>
+<label>横移 <input id="shift" type="range" min="-35" max="35" value="0"><output>0</output>%</label>
+<label>磨皮 <input id="skin" type="range" min="0" max="80" value="15"><output>15</output></label>
+<label>瘦脸 <input id="slim" type="range" min="0" max="80" value="0"><output>0</output></label>
+<label>降噪 <input id="noise" type="range" min="0" max="100" value="60"><output>60</output></label>
+<label>柔光 <input id="soft" type="range" min="0" max="35" value="0"><output>0</output></label>
+<label>提亮 <input id="light" type="range" min="0" max="20" value="15"><output>15</output></label>
+<small>预览镜像，保存为正向竖屏。只录摄像头画面和麦克风声音。</small></section><style>
+@media(max-width:900px){
+main{padding-inline:9vw;height:42dvh}aside{left:1vw;font-size:16px}#count{right:1vw;font-size:30px}
+header,section{top:42dvh;width:48vw;max-height:38dvh;padding:9px;font-size:14px}section{right:1vw}canvas{max-height:21dvh}
+footer{height:19dvh;overflow:auto;font-size:14px;gap:5px;padding:5px}footer button,select{padding:6px}select{max-width:34vw}footer label{margin:0}
+}</style>
+<script>
+const cam=document.querySelector('video'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false})
+const rec=get('rec'),preview=get('preview'),off=get('off'),info=get('status')
+let input,audioCtx,analyser,buf,frame,recorder,startTime
+for(const id of ['soft','light','skin','slim','noise','crop','shift'])get(id).oninput=e=>e.target.nextElementSibling.value=e.target.value
+const tracking=get('tracking')
+const probe=document.createElement('canvas')
+probe.width=288
+probe.height=512
+const probeCtx=probe.getContext('2d')
+let detector,loading=false,face=null,lastScan=-Infinity
+async function initFace(){
+ if(loading||detector)return
+ loading=true
+ tracking.textContent='正在加载本地人脸模型…'
+ try{
+  const {FaceLandmarker}=await import(new URL('./vision.mjs',location.href).href)
+  const files={wasmLoaderPath:new URL('./loader.js',location.href).href,wasmBinaryPath:new URL('./vision.wasm',location.href).href}
+  detector=await FaceLandmarker.createFromOptions(files,{
+   baseOptions:{modelAssetPath:new URL('./face.task',location.href).href,delegate:'CPU'},
+   runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:0.6
+  })
+  tracking.textContent='等待人脸入镜'
+ }catch(err){console.warn(err.message.slice(0,130));tracking.textContent='人脸模型不可用，使用基础画面'}
+ finally{loading=false}
+}
+const layer=document.createElement('canvas')
+const gl=layer.getContext('webgl',{alpha:false,preserveDrawingBuffer:true})
+function setupBeauty(){
+ const program=gl.createProgram()
+ function add(type,source){
+  const shader=gl.createShader(type)
+  gl.shaderSource(shader,source)
+  gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+  gl.attachShader(program,shader)
+ }
+ add(gl.VERTEX_SHADER,`attribute vec2 point;
+ void main(){gl_Position=vec4(point,0.,1.);}`)
+ add(gl.FRAGMENT_SHADER,`precision highp float;
+ uniform sampler2D photo;
+ uniform vec2 size,leftJaw,rightJaw,forehead,chin,eyeA,eyeB,lips,nose;
+ uniform float smoothness,slim,noise;
+ float oval(vec2 p,vec2 radius){return 1.-smoothstep(.58,1.,length(p/radius));}
+ void main(){
+  vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y);
+  vec2 axis=normalize(rightJaw-leftJaw);
+  mat2 local=mat2(axis.x,-axis.y,axis.y,axis.x);
+  float width=distance(rightJaw,leftJaw);
+  float height=distance(forehead,chin);
+  vec2 radius=vec2(.27,.31)*width;
+  float warp=oval(local*(p-rightJaw),radius)-oval(local*(p-leftJaw),radius);
+  vec2 uv=(p+axis*width*slim*warp)/size;
+  vec3 color=texture2D(photo,uv).rgb;
+  // Range-weighted filtering preserves high-contrast edges around glasses and hair.
+  if(noise>0.){
+   vec3 sum=color;
+   float total=1.;
+   for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
+    if(x==0 && y==0)continue;
+    vec2 d=vec2(float(x),float(y));
+    vec3 other=texture2D(photo,uv+d/size).rgb;
+    vec3 diff=other-color;
+    float weight=exp(-dot(diff,diff)*46.-dot(d,d)*.32);
+    sum+=weight*other;
+    total+=weight;
+   }
+   vec3 detail=color-sum/total;
+   float luma=dot(detail,vec3(.299,.587,.114));
+   color-=noise*(detail-.22*vec3(luma));
+  }
+  float mask=oval(local*(p-(forehead+chin)*.5),vec2(.53*width,.49*height));
+  vec2 er=vec2(.21,.13)*width;
+  mask*=1.-max(oval(local*(p-eyeA),er),oval(local*(p-eyeB),er));
+  mask*=1.-oval(local*(p-lips),vec2(.29,.145)*width);
+  mask*=1.-oval(local*(p-nose),vec2(.145,.105)*width);
+  if(mask*smoothness>0.){
+   vec3 sum=color;
+   float total=1.;
+   for(int i=0;i<12;i++){
+    float angle=float(i)*2.4;
+    vec2 delta=vec2(cos(angle),sin(angle))*(1.+float(i)*.3)*width/300.;
+    vec3 sampleColor=texture2D(photo,uv+delta/size).rgb;
+    vec3 diff=sampleColor-color;
+    float weight=exp(-dot(diff,diff)*55.);
+    sum+=weight*sampleColor;
+    total+=weight;
+   }
+   color=mix(color,sum/total,smoothness*mask);
+  }
+  gl_FragColor=vec4(color,1.);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+ const point=gl.getAttribLocation(program,'point')
+ gl.enableVertexAttribArray(point)
+ gl.vertexAttribPointer(point,2,gl.FLOAT,false,0,0)
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ const loc=name=>gl.getUniformLocation(program,name)
+ return (marks,w,h)=>{
+  if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;gl.viewport(0,0,w,h)}
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas)
+  gl.uniform2f(loc('size'),w,h)
+  gl.uniform1f(loc('noise'),get('noise').value/100)
+  if(marks){
+  for(const [name,i] of Object.entries({leftJaw:172,rightJaw:397,forehead:10,chin:152,eyeA:468,eyeB:473,lips:13,nose:2})){
+   gl.uniform2f(loc(name),marks[i].x*w,marks[i].y*h)
+  }
+  const center=(marks[172].x+marks[397].x)/2
+  const turn=Math.abs(marks[1].x-center)/Math.max(.001,marks[397].x-marks[172].x)
+  gl.uniform1f(loc('slim'),get('slim').value*.00045*Math.max(0,1-turn*3))
+  gl.uniform1f(loc('smoothness'),get('skin').value/100)
+  }else{
+   gl.uniform2f(loc('leftJaw'),0,0)
+   gl.uniform2f(loc('rightJaw'),1,0)
+   gl.uniform1f(loc('slim'),0)
+   gl.uniform1f(loc('smoothness'),0)
+  }
+  gl.drawArrays(gl.TRIANGLES,0,3)
+  ctx.filter='none'
+  ctx.drawImage(layer,0,0)
+ }
+}
+let applyFace
+function enhance(w,h){
+ if(!detector)return
+ try{
+  if(!gl||gl.isContextLost())throw Error('WebGL unavailable')
+  if(!applyFace)applyFace=setupBeauty()
+  const now=performance.now()
+  if(now-lastScan>65){
+   lastScan=now
+   probeCtx.drawImage(canvas,0,0,288,512)
+   face=detector.detectForVideo(probe,now).faceLandmarks[0]
+   tracking.textContent=face?'已跟踪人脸 · 单人':'未检测到人脸'
+  }
+  if(+get('noise').value||face&&(+get('skin').value||+get('slim').value))applyFace(face,w,h)
+ }catch(err){
+  tracking.textContent='人脸效果不可用，保留基础画面'
+  console.warn(err.message.slice(0,120))
+  detector.close()
+  detector=null
+ }
+}
+
+const output=document.createElement('canvas')
+output.width=1080
+output.height=1920
+const out=output.getContext('2d',{alpha:false})
+out.imageSmoothingQuality='high'
+function draw(){
+ const w=canvas.width,h=canvas.height,scale=Math.max(w/cam.videoWidth,h/cam.videoHeight)
+ const keep=1-Number(get('crop').value)/100
+ const sw=w*keep/scale,sh=h*keep/scale
+ const center=cam.videoWidth/2+Number(get('shift').value)*w/scale/100
+ const sx=Math.max(0,Math.min(cam.videoWidth-sw,center-sw/2))
+ const paint=()=>ctx.drawImage(cam,sx,cam.videoHeight-sh,sw,sh,0,0,w,h)
+ const bright='brightness('+(100+Number(get('light').value))+'%)'
+ ctx.filter=bright
+ paint()
+ if(+get('soft').value){
+   ctx.globalAlpha=get('soft').value/100
+   ctx.filter=bright+' blur('+Math.max(1,w/280)+'px)'
+   paint()
+   ctx.globalAlpha=1
+ }
+ enhance(w,h)
+ if(recorder?.state==="recording")out.drawImage(canvas,0,0,output.width,output.height)
+ analyser.getByteTimeDomainData(buf)
+ get('level').value=Math.max(...buf.map(v=>Math.abs(v-128)))/128
+ if(recorder?.state==='recording') info.textContent='正在录像 · '+Math.floor((performance.now()-startTime)/1000)+' 秒'
+ frame=requestAnimationFrame(draw)
+}
+function release(){
+ face=null;tracking.textContent='预览已关闭'
+ cancelAnimationFrame(frame)
+ input?.getTracks().forEach(t=>t.stop())
+ audioCtx?.close()
+ cam.srcObject=null
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+ preview.disabled=false
+ rec.disabled=off.disabled=true
+ get('level').value=0
+}
+off.onclick=()=>{release();info.textContent='预览已关闭'}
+preview.onclick=async()=>{
+ preview.disabled=true
+ try{
+   audioCtx=new AudioContext()
+   await audioCtx.resume()
+   input=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:true})
+   cam.srcObject=input
+   await cam.play()
+   const unit=Math.floor(Math.min(cam.videoWidth/9,cam.videoHeight/16,120))
+   canvas.width=unit*9
+   canvas.height=unit*16
+   analyser=audioCtx.createAnalyser()
+   audioCtx.createMediaStreamSource(input).connect(analyser)
+   buf=new Uint8Array(analyser.fftSize)
+   initFace()
+   draw()
+   info.textContent='输入 '+cam.videoWidth+' × '+cam.videoHeight+' · 竖屏画布 '+canvas.width+' × '+canvas.height+' · '+(unit<120?'放大':'输出')+' 1080 × 1920'
+   get('editText').disabled=false;rec.disabled=off.disabled=false
+ }catch(e){release();info.textContent='无法预览，请关闭占用摄像头的程序，检查相机和麦克风权限。'+e.name}
+}
+rec.onclick=()=>{
+ if(recorder?.state==='recording'){
+   rec.disabled=true
+   stop()
+   recorder.stop()
+   return
+ }
+ out.drawImage(canvas,0,0,output.width,output.height)
+ const videoTrack=output.captureStream(30).getVideoTracks()[0]
+ try{
+   const stream=new MediaStream([videoTrack,...input.getAudioTracks()])
+   const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+   const parts=[]
+   recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:9000000})
+   recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+   recorder.onstop=()=>{
+     videoTrack.stop()
+     stop()
+     get('editText').disabled=false;rec.disabled=off.disabled=false
+     rec.textContent='开始录像并提词'
+     if(!parts.length){info.textContent='没有录到数据，请检查设备';return}
+     const link=document.createElement('a')
+     link.download='口播-'+Date.now()+(type.startsWith('video/mp4')?'.mp4':'.webm')
+     link.href=URL.createObjectURL(new Blob(parts,{type}))
+     link.textContent='下载第 '+(get('files').childElementCount+1)+' 段录像'
+     get('files').prepend(link)
+     info.textContent='录像已停止，请下载核对。预览仍开启。'
+   }
+   recorder.start(1000)
+   get('editText').disabled=true
+   startTime=performance.now()
+   off.disabled=true
+   rec.textContent='停止录像'
+   stop()
+   play.click()
+ }catch(e){videoTrack.stop();info.textContent='录制启动失败 '+e.message}
+}
+window.onbeforeunload=e=>{if(recorder?.state==='recording'||get('files').children.length){e.preventDefault();e.returnValue=''}}
+</script></html>
+
